@@ -1,0 +1,55 @@
+name: build-and-test
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  ros:
+    runs-on: ubuntu-latest
+    container: ros:${{ matrix.ros }}-ros-base
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {ros: jazzy, rmw: rmw_fastrtps_cpp}
+          - {ros: jazzy, rmw: rmw_cyclonedds_cpp}
+          - {ros: lyrical, rmw: rmw_fastrtps_cpp}
+          - {ros: rolling, rmw: rmw_fastrtps_cpp}
+    env:
+      RMW_IMPLEMENTATION: ${{ matrix.rmw }}
+      ROS_DOMAIN_ID: 183
+      QT_QPA_PLATFORM: offscreen
+      AMENT_CPPCHECK_ALLOW_SLOW_VERSIONS: 1
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ws/src/ros2_velocity_inspector
+      - name: Dependencies
+        run: |
+          set -e
+          apt-get update
+          apt-get install -y python3-rosdep python3-colcon-common-extensions \
+            ros-$ROS_DISTRO-ament-cmake-gtest ros-$ROS_DISTRO-ament-uncrustify \
+            ros-$ROS_DISTRO-ament-cppcheck ros-$ROS_DISTRO-rmw-cyclonedds-cpp
+          if [ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]; then rosdep init; fi
+          rosdep update
+          rosdep install --from-paths ws/src --ignore-src -r -y --rosdistro "$ROS_DISTRO"
+      - name: Build and test
+        run: |
+          source /opt/ros/$ROS_DISTRO/setup.bash
+          cd ws
+          colcon build --symlink-install
+          colcon test --return-code-on-test-failure
+          colcon test-result --verbose
+      - name: Lint
+        run: |
+          source /opt/ros/$ROS_DISTRO/setup.bash
+          cd ws/src/ros2_velocity_inspector
+          ament_uncrustify src include test
+          ament_cppcheck src include test
+          python3 -c "from catkin_pkg.package import parse_package; parse_package('.').validate()"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-${{ matrix.ros }}-${{ matrix.rmw }}
+          path: ws/log

@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>ros2_velocity_inspector</name>
+  <version>0.1.0</version>
+  <description>A small RViz velocity panel with optional pipeline and plot popups.</description>
+  <maintainer email="maintainers@example.org">ROS 2 Velocity Inspector contributors</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>rmw</depend>
+  <depend>rmw_implementation</depend>
+  <depend>rviz_common</depend>
+  <depend>pluginlib</depend>
+  <depend condition="$ROS_DISTRO == 'jazzy'">qtbase5-dev</depend>
+  <depend condition="$ROS_DISTRO != 'jazzy'">qt6-base-dev</depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ros2launch</test_depend>
+  <test_depend>rclpy</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,6 @@
+<library path="velocity_panel">
+  <class name="ros2_velocity_inspector/VelocityInspector"
+         type="ros2_velocity_inspector::VelocityPanel" base_class_type="rviz_common::Panel">
+    <description>Live base velocity with pipeline details and plot popups.</description>
+  </class>
+</library>

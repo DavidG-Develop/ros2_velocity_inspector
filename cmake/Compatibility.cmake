@@ -1,0 +1,11 @@
+# Keep distribution policy in one place. Dependencies may raise this minimum.
+if(NOT CMAKE_CXX_STANDARD)
+  if("$ENV{ROS_DISTRO}" MATCHES "^(lyrical|rolling)$")
+    set(CMAKE_CXX_STANDARD 20)
+  else()
+    set(CMAKE_CXX_STANDARD 17)
+  endif()
+endif()
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+add_compile_options(-Wall -Wextra -Wpedantic)
